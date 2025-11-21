@@ -1,0 +1,12 @@
+streamlit
+langchain
+langchain-community
+langchain-openai
+langchain-core
+langgraph
+sqlalchemy
+pandas
+plotly
+python-dotenv
+pyodbc
+pydantic-settings
