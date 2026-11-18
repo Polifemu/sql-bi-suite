@@ -4,6 +4,7 @@ from langchain_community.tools import QuerySQLDataBaseTool
 from src.config import get_settings
 from src.state import AgentState
 from src.utils.query_validator import QueryValidator
+from src.utils.sql_guard import UnsafeQueryError, ensure_read_only
 import pandas as pd
 import ast
 
@@ -132,11 +133,17 @@ def create_sql_analyst_node(db, db_manager):
                 print(f"Query warnings: {validation_result['warnings']}")
             
             # 3. Execute Query
-            # We want raw results to convert to DataFrame
-            # The tool returns a string representation, but we can use db.run directly or parse the tool output
-            # For better DataFrame conversion, let's use the engine directly if possible, 
-            # but we should stick to the tool or db methods to be safe with langchain.
-            
+            # Defense in depth: validate again immediately before execution.
+            # `pd.read_sql` below bypasses the LangChain SQLDatabase wrapper.
+            try:
+                cleaned_query = ensure_read_only(cleaned_query)
+            except UnsafeQueryError as exc:
+                return {
+                    "sql_query": cleaned_query,
+                    "raw_data": pd.DataFrame(),
+                    "metadata": {"error": str(exc)},
+                }
+
             # Using pandas read_sql is the most robust way if we have the engine
             try:
                 df = pd.read_sql(cleaned_query, db._engine)
@@ -147,7 +154,7 @@ def create_sql_analyst_node(db, db_manager):
                 try:
                     data_list = ast.literal_eval(result_str)
                     df = pd.DataFrame(data_list)
-                except:
+                except Exception:
                     # If parsing fails, create a simple DF with the string
                     df = pd.DataFrame({"Result": [result_str]})
             

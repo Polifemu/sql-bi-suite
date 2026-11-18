@@ -1,14 +1,9 @@
 import streamlit as st
-from langchain_core.messages import HumanMessage
 from src.database import DatabaseManager
 from src.agents.graph import create_graph
 from src.ui import UIManager
 from src.ui_optimization import render_optimization_page
-import pandas as pd
-import plotly.graph_objects as go
-import ast
 import uuid
-import time
 
 # Configurazione Pagina (Deve essere la prima chiamata)
 UIManager.setup_page()
