@@ -13,9 +13,11 @@ Features:
 
 import logging
 import sqlparse
-from typing import Dict, List, Tuple, Optional
-from sqlalchemy import text, Engine, inspect
+from typing import Dict, List, Optional
+from sqlalchemy import Engine, inspect
 import re
+
+from src.utils.sql_guard import UnsafeQueryError, ensure_read_only
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +64,18 @@ class QueryValidator:
             'warnings': [],
             'suggested_fixes': []
         }
-        
+
+        # 0. Security gate: the query must be a single read-only statement.
+        try:
+            sql_query = ensure_read_only(sql_query)
+        except UnsafeQueryError as exc:
+            result['is_valid'] = False
+            result['errors'].append(str(exc))
+            result['suggested_fixes'].append(
+                "Use a single SELECT or WITH ... SELECT statement."
+            )
+            return result
+
         # 1. Check sintassi base
         try:
             parsed = sqlparse.parse(sql_query)
@@ -119,9 +132,8 @@ class QueryValidator:
         return result
     
     def _has_select_star(self, sql_query: str) -> bool:
-        """Check se la query usa SELECT *."""
-        # Semplice pattern matching
-        pattern = r'SELECT\s+\*\s+FROM'
+        """Check se la query usa SELECT * (anche con TOP/DISTINCT)."""
+        pattern = r'SELECT\s+(?:(?:DISTINCT|ALL)\s+|TOP\s+\d+\s+)*\*'
         return bool(re.search(pattern, sql_query, re.IGNORECASE))
     
     def _extract_table_names(self, sql_query: str) -> List[str]:
@@ -185,8 +197,6 @@ class QueryValidator:
             Query corretta o None se non può fixare
         """
         # Per ora implementiamo solo fix semplici
-        fixed_query = sql_query
-        
         # Fix SELECT * -> SELECT explicit columns (richiede più contesto, skip per ora)
         # Fix case sensitivity tabelle (può essere fatto)
         

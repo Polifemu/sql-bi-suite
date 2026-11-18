@@ -1,15 +1,10 @@
 import streamlit as st
-from langchain_core.messages import HumanMessage
 from src.database import DatabaseManager
 from src.agents.graph import create_graph
 from src.ui import UIManager
 from src.ui_optimization import render_optimization_page
 from src.utils.conversation_memory import ConversationMemoryManager
-import pandas as pd
-import plotly.graph_objects as go
-import ast
 import uuid
-import time
 
 # Configurazione Pagina (Deve essere la prima chiamata)
 UIManager.setup_page()
@@ -91,12 +86,21 @@ if 'initialized' in st.session_state and st.session_state.initialized:
         st.markdown("Fai domande sui tuoi dati in linguaggio naturale!")
 
         # Render History
-        for msg in st.session_state.messages:
+        for msg_index, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
-                if "chart" in msg and msg["chart"]:
-                    st.plotly_chart(msg["chart"], use_container_width=True)
-                    
+
+                history_charts = msg.get("charts") or []
+                if not history_charts and msg.get("chart"):
+                    history_charts = [msg["chart"]]
+                for chart_index, chart in enumerate(history_charts):
+                    if chart:
+                        st.plotly_chart(
+                            chart,
+                            use_container_width=True,
+                            key=f"history_chart_{msg_index}_{chart_index}",
+                        )
+
                 # Display CSV button if data available
                 if "data" in msg and msg["data"] is not None:
                     csv = msg["data"].to_csv(index=False).encode('utf-8')
@@ -105,7 +109,7 @@ if 'initialized' in st.session_state and st.session_state.initialized:
                         data=csv,
                         file_name="query_results.csv",
                         mime="text/csv",
-                        key=f"download_history_{st.session_state.messages.index(msg)}",
+                        key=f"download_history_{msg_index}",
                         type="secondary"
                     )
                 
