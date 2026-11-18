@@ -1,84 +1,126 @@
+"""Streamlit entry point for the SQL BI assistant."""
+
+from __future__ import annotations
+
+import logging
+
 import streamlit as st
-from src.database import DatabaseManager
+from langchain_core.messages import AIMessage, HumanMessage
+
 from src.agent import AgentManager
+from src.config import get_settings
+from src.database import DatabaseManager
 from src.ui import UIManager
 
-# Configurazione Pagina (Deve essere la prima chiamata)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+# Must be the first Streamlit call.
 UIManager.setup_page()
 
-# Funzione di inizializzazione cachata
-@st.cache_resource
+
+@st.cache_resource(show_spinner=False)
 def initialize_resources():
+    """Create the DB connection and the agent once per Streamlit process."""
     db_manager = DatabaseManager()
-    db, table_list, engine = db_manager.init_database()
-    
-    agent_manager = AgentManager(db)
-    agent_executor = agent_manager.initialize_agent()
-    
-    return db, agent_executor, table_list, engine
+    db, table_list, _engine = db_manager.init_database()
+    agent_executor = AgentManager(db).initialize_agent()
+    return db, agent_executor, table_list, _engine
 
-# Inizializzazione Session State
-if 'initialized' not in st.session_state:
-    with st.spinner("🔄 Connessione al database in corso..."):
-        try:
-            db, agent_executor, table_list, engine = initialize_resources()
-            
-            st.session_state.db = db
-            st.session_state.agent = agent_executor
-            st.session_state.tables = table_list
-            st.session_state.engine = engine
-            st.session_state.initialized = True
-            st.session_state.messages = []
-            st.session_state.session_id = "streamlit_session_1"
-            
-            st.success("✅ Connesso al database!")
-        except Exception as e:
-            st.error(f"❌ Errore di connessione: {e}")
-            st.stop()
 
-# Callback per reset sessione
-def reset_session():
+def reset_session() -> None:
+    """Clear the visible chat and the LangChain conversation memory."""
     st.session_state.messages = []
-    session_num = int(st.session_state.session_id.split("_")[-1]) + 1
-    st.session_state.session_id = f"streamlit_session_{session_num}"
+    st.session_state.chat_history = []
+    st.session_state.pending_prompt = None
 
-# Sidebar
+
+def render_error(exc: Exception) -> None:
+    logger.exception("Application error", exc_info=exc)
+    st.error("❌ Errore durante l'elaborazione. Controlla i log e riprova.")
+    with st.expander("Dettagli tecnici"):
+        st.code(str(exc))
+
+
+# --- Initialization ---------------------------------------------------------
+if "initialized" not in st.session_state:
+    try:
+        with st.spinner("🔄 Connessione al database in corso..."):
+            db, agent_executor, table_list, engine = initialize_resources()
+
+        st.session_state.db = db
+        st.session_state.agent = agent_executor
+        st.session_state.tables = table_list
+        st.session_state.engine = engine
+        st.session_state.messages = []
+        st.session_state.chat_history = []
+        st.session_state.pending_prompt = None
+        st.session_state.initialized = True
+        st.success("✅ Connesso al database!")
+    except Exception as exc:
+        logger.exception("Database initialization failed")
+        st.error("❌ Connessione al database non riuscita.")
+        with st.expander("Dettagli tecnici"):
+            st.code(str(exc))
+        st.stop()
+
+settings = get_settings()
+
+# --- Sidebar and history ----------------------------------------------------
 UIManager.render_sidebar(st.session_state.tables, reset_session)
 
-# Main Area
 st.title("💬 Chat con il Database SQL Server")
 st.markdown("Fai domande sui tuoi dati in linguaggio naturale!")
 
-# Cronologia
 UIManager.display_chat_history()
 
-# Input Utente
-if prompt := st.chat_input("Scrivi la tua domanda..."):
+# --- New question -----------------------------------------------------------
+prompt = st.chat_input("Scrivi la tua domanda...")
+if not prompt and st.session_state.get("pending_prompt"):
+    prompt = st.session_state.pop("pending_prompt")
+
+if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
-    
+
     with st.chat_message("user"):
         st.markdown(prompt)
-    
-    with st.chat_message("assistant"):
-        with st.spinner("🔍 Elaborazione..."):
-            try:
-                config = {"configurable": {"thread_id": st.session_state.session_id}}
-                response = st.session_state.agent.invoke(
-                    {"input": prompt},
-                    config=config
-                )
-                output = response['output']
-                
-                # Processa e visualizza la risposta
-                UIManager.process_structured_response(output, render=True)
-                
-                # Salva in cronologia
-                st.session_state.messages.append({"role": "assistant", "content": output})
-                
-            except Exception as e:
-                error_msg = f"❌ **Errore:** {str(e)}\n\nProva a riformulare la domanda."
-                st.session_state.messages.append({"role": "assistant", "content": error_msg})
-                st.error(error_msg)
+
+    with st.chat_message("assistant"), st.spinner("🔍 Elaborazione..."):
+        try:
+            history = (
+                st.session_state.chat_history[-settings.MAX_HISTORY_MESSAGES :]
+                if settings.MAX_HISTORY_MESSAGES
+                else []
+            )
+            response = st.session_state.agent.invoke(
+                {"input": prompt, "chat_history": history}
+            )
+            output = response.get("output", "")
+            if not isinstance(output, str):
+                output = str(output)
+            if not output.strip():
+                output = "Nessuna risposta generata. Prova a riformulare la domanda."
+
+            UIManager.process_structured_response(
+                output, render=True, key_prefix="live"
+            )
+            st.session_state.messages.append(
+                {"role": "assistant", "content": output}
+            )
+            st.session_state.chat_history.extend(
+                [HumanMessage(content=prompt), AIMessage(content=output)]
+            )
+        except Exception as exc:  # noqa: BLE001 - keep the chat alive
+            render_error(exc)
+            st.session_state.messages.append(
+                {
+                    "role": "assistant",
+                    "content": "❌ Errore durante l'elaborazione. Prova a riformulare.",
+                }
+            )
 
 st.markdown("---")
 st.caption("🤖 Powered by LangChain + OpenAI + Streamlit")
