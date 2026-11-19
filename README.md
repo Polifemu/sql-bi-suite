@@ -32,9 +32,8 @@ Variabili richieste: `MSSQL_HOST`, `MSSQL_DATABASE`, `MSSQL_USERNAME`,
 - Usa un utente SQL Server **di sola lettura** (`db_datareader` sui soli schemi
   necessari). Il guard applicativo è una seconda barriera, non sostituisce i
   permessi del database.
-- Non committare mai `.env`. Se una chiave o una password è finita nella storia
-  Git, **ruotala subito** e segui `SECURITY.md` (script incluso in
-  `scripts/purge-env-history.sh`).
+- Non committare mai `.env`. Se una chiave o una password viene esposta,
+  **ruotala subito** e segui `SECURITY.md`.
 - Le query generate possono contenere dati aziendali: valuta le policy di
   invio dati verso il provider LLM.
 

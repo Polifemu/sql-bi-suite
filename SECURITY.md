@@ -6,29 +6,11 @@
 - Usa un utente SQL Server di sola lettura, limitato agli schemi necessari.
 - Il guard applicativo (`src/sql_guard.py`) è una seconda barriera: non
   sostituisce i permessi del database.
+- Se una credenziale viene esposta, revocala immediatamente e ruotala; la sola
+  rimozione del file non è sufficiente.
 
-## Incidente: `.env` nella storia Git
+## Dati
 
-La storia del repository conteneva un file `.env` con credenziali reali;
-rimuoverlo dall'HEAD non lo elimina dalla storia.
-
-Procedura obbligatoria:
-
-1. **Revocare la API key OpenAI** e **cambiare la password MSSQL**.
-2. Verificare che nessun altro servizio usi quelle credenziali.
-3. Da un clone pulito, eseguire:
-
-```bash
-./scripts/purge-env-history.sh
-```
-
-Lo script usa `git filter-repo` per rimuovere `.env` da tutta la storia e
-force-pusha i ref. Dopo la riscrittura:
-
-- tutti i collaboratori devono ri-clonare il repository;
-- i branch/PR basati sulla vecchia storia vanno rebasati o ricreati;
-- GitHub può conservare oggetti in cache: se necessario, chiedere la purge al
-  supporto GitHub.
-
-La rotazione delle credenziali è indispensabile: riscrivere la storia non
-annulla un'esposizione già avvenuta.
+Questo repository contiene identificatori e dati di esempio **sintetici**.
+Adatta prompt e configurazione al tuo data warehouse senza inserire nomi reali
+di server, database, tabelle o persone.
