@@ -14,7 +14,7 @@ Data: 2025-11-25
 
 import logging
 from sqlalchemy import text
-from typing import List, Dict, Tuple
+from typing import List, Dict
 from openai import OpenAI
 from src.config import get_settings
 
@@ -775,29 +775,29 @@ EXEC sys.sp_addextendedproperty
             if fk_info:
                 return f"Foreign Key verso {fk_info['ref_schema']}.{fk_info['ref_table']}. Relazione con {fk_info['ref_table']}."
             else:
-                return f"Foreign Key. [SPECIFICARE LA TABELLA REFERENZIATA]"
+                return "Foreign Key. [SPECIFICARE LA TABELLA REFERENZIATA]"
         
         # Campi comuni
         if 'key' in col_lower and data_type in ('int', 'bigint'):
-            return f"Chiave surrogata. [DESCRIVI LA RELAZIONE O L'UTILIZZO]"
+            return "Chiave surrogata. [DESCRIVI LA RELAZIONE O L'UTILIZZO]"
         
         if any(word in col_lower for word in ['data', 'date', 'dt']):
-            return f"Data/timestamp. [DESCRIVI QUANDO VIENE REGISTRATA - es. data ordine, data inserimento, ecc.]"
+            return "Data/timestamp. [DESCRIVI QUANDO VIENE REGISTRATA - es. data ordine, data inserimento, ecc.]"
         
         if any(word in col_lower for word in ['importo', 'prezzo', 'costo', 'totale', 'amount']):
             return f"Valore monetario ({data_type}). [SPECIFICA COSA RAPPRESENTA - es. prezzo listino, costo unitario, ecc.]"
         
         if any(word in col_lower for word in ['quantita', 'qty', 'qta']):
-            return f"Quantità. [SPECIFICA L'UNITÀ DI MISURA]"
+            return "Quantità. [SPECIFICA L'UNITÀ DI MISURA]"
         
         if any(word in col_lower for word in ['stato', 'status', 'flag', 'is']):
-            return f"Indicatore di stato/flag. [SPECIFICA I VALORI POSSIBILI - es. A=Attivo, S=Sospeso, ecc.]"
+            return "Indicatore di stato/flag. [SPECIFICA I VALORI POSSIBILI - es. A=Attivo, S=Sospeso, ecc.]"
         
         if any(word in col_lower for word in ['nome', 'name', 'descrizione', 'description']):
             return f"Campo descrittivo: {column}."
         
         if any(word in col_lower for word in ['codice', 'code', 'cod']):
-            return f"Codice identificativo. [SPECIFICA IL SISTEMA/FORMATO]"
+            return "Codice identificativo. [SPECIFICA IL SISTEMA/FORMATO]"
         
         # Default
         return f"Campo {column} ({data_type}). [AGGIUNGI DESCRIZIONE SPECIFICA]"

@@ -6,7 +6,7 @@ Utile per gestire query con alta cardinalità (es. nomi clienti specifici).
 """
 
 import logging
-from typing import List, Dict, Optional, Any
+from typing import List, Dict
 from pathlib import Path
 import chromadb
 from chromadb.config import Settings as ChromaSettings

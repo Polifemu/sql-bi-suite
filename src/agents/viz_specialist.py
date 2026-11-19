@@ -1,6 +1,4 @@
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import JsonOutputParser
 from src.config import get_settings
 from src.state import AgentState
 from src.prompts import VIZ_SPECIALIST_PROMPT
@@ -204,7 +202,7 @@ def create_viz_specialist_node():
             import traceback
             print("🔍 DEBUG: Full traceback:")
             traceback.print_exc()
-            print(f"🔍 DEBUG: Falling back to table due to error")
+            print("🔍 DEBUG: Falling back to table due to error")
             fallback_plan = {
                 "chart_type": "table",
                 "title": "Data Table (Fallback)",

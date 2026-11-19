@@ -5,7 +5,7 @@ Sistema RAG per memorizzare e recuperare esempi di query passate (Few-Shot Learn
 """
 
 import logging
-from typing import List, Dict, Optional
+from typing import List, Dict
 from pathlib import Path
 import chromadb
 from chromadb.config import Settings as ChromaSettings

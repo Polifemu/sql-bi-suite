@@ -13,7 +13,7 @@ Features:
 """
 
 import logging
-from typing import List, Dict, Optional
+from typing import List, Optional
 from pathlib import Path
 import chromadb
 from chromadb.config import Settings as ChromaSettings

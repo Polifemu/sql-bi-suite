@@ -1,6 +1,4 @@
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import JsonOutputParser
 from src.config import get_settings
 from src.state import AgentState
 from src.prompts import BI_ANALYSIS_PROMPT
@@ -65,7 +63,7 @@ def create_bi_analyst_node():
             # Get web research results if available
             web_results = state.get('web_research_results')
             if web_results:
-                print(f"🌍 Incorporating web research results into BI analysis...")
+                print("🌍 Incorporating web research results into BI analysis...")
             
             # Create prompt
             prompt = BI_ANALYSIS_PROMPT.format(
@@ -75,7 +73,7 @@ def create_bi_analyst_node():
                 web_research_results=web_results if web_results else "Nessun dato esterno disponibile."
             )
             
-            print(f"🔍 DEBUG BI: Invoking LLM...")
+            print("🔍 DEBUG BI: Invoking LLM...")
             # Invoke LLM
             response = llm.invoke(prompt)
             content = response.content.replace("```json", "").replace("```", "").strip()
