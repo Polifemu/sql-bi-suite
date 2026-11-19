@@ -9,8 +9,8 @@
 
 ## Incidente: `.env` nella storia Git
 
-Il primo commit (`8a675b4`) contiene un file `.env` con credenziali reali; il
-commit successivo (`4810504`) lo ha rimosso solo dall'HEAD, non dalla storia.
+La storia del repository conteneva un file `.env` con credenziali reali;
+rimuoverlo dall'HEAD non lo elimina dalla storia.
 
 Procedura obbligatoria:
 
