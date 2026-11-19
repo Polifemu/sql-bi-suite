@@ -19,7 +19,7 @@ bar
 ===CSV_START===
 Sede,Ricavi
 Sede A,1234.56
-Sede E,987.10
+Sede B,987.10
 ===CSV_END===
 
 ===CHART_CONFIG_START===
@@ -73,7 +73,7 @@ def test_parse_csv_variants():
 
 
 def test_build_chart_handles_italian_decimals():
-    df = pd.DataFrame({"Sede": ["Sede A", "Sede E"], "Ricavi": ["1.234,56", "987,10"]})
+    df = pd.DataFrame({"Sede": ["Sede A", "Sede B"], "Ricavi": ["1.234,56", "987,10"]})
     fig = build_chart(
         df,
         "bar",
@@ -84,5 +84,5 @@ def test_build_chart_handles_italian_decimals():
 
 
 def test_build_chart_returns_none_for_single_column():
-    df = pd.DataFrame({"Sede": ["Sede A", "Sede E"]})
+    df = pd.DataFrame({"Sede": ["Sede A", "Sede B"]})
     assert build_chart(df, "bar", {}) is None

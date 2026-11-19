@@ -340,9 +340,9 @@ CREATE TABLE DIM.LOCATIONS (
 /*
 5 rows from DIM.LOCATIONS table:
 (1, 'A', 'Sede A', 'Paese')
-(2, 'B', 'Sede B', 'Paese')
-(3, 'C', 'Sede C', 'Paese')
-(4, 'D', 'Sede D', 'Paese')
+(2, 'B', 'Sede C', 'Paese')
+(3, 'C', 'Sede D', 'Paese')
+(4, 'D', 'Sede E', 'Paese')
 (5, 'F', 'Sede F', 'Paese')
 */
 ```
@@ -887,7 +887,7 @@ st.session_state.messages = [
     ...
     ===CSV_END===
     ===ANALYSIS_START===
-    La sede di Sede A...
+    La sede A...
     ===ANALYSIS_END===
     ```
 
@@ -1019,7 +1019,7 @@ def render_response_components(
     ```csv
     Sede,Ricavi
     Sede A,1500000
-    Sede B,1200000
+    Sede C,1200000
     ```
 
   - **Scopo**: Dati da visualizzare
