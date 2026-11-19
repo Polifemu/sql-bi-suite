@@ -12,7 +12,7 @@ Features:
 """
 
 import logging
-from typing import Dict, List
+from typing import Dict
 from langchain_openai import ChatOpenAI
 from src.config import get_settings
 from src.state import AgentState

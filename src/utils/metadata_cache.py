@@ -15,7 +15,7 @@ import json
 import hashlib
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional
 from datetime import datetime
 from sqlalchemy import text, Engine
 from src.config import get_settings

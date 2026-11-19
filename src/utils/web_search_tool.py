@@ -11,7 +11,7 @@ Features:
 """
 
 import logging
-from typing import Optional, Dict
+from typing import Optional
 from functools import lru_cache
 from src.config import get_settings
 
@@ -40,7 +40,6 @@ class WebSearchTool:
         
         # Check DuckDuckGo availability
         try:
-            from duckduckgo_search import DDGS
             self._duckduckgo_available = True
             logger.info("DuckDuckGo search available")
         except Exception as e:

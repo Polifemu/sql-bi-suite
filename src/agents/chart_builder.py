@@ -1,7 +1,6 @@
 import plotly.express as px
 import plotly.graph_objects as go
 from src.state import AgentState
-import pandas as pd
 
 # High-Contrast Color Palettes for Black Background
 # Vibrant, saturated colors optimized for dark themes

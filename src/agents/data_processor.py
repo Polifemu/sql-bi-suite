@@ -1,6 +1,4 @@
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import JsonOutputParser
 from src.config import get_settings
 from src.state import AgentState
 from src.prompts import DATA_PROCESSOR_PROMPT
