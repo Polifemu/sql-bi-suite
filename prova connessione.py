@@ -37,8 +37,8 @@ try:
     print("✓ Connessione al database riuscita!")
     
     # Mostra informazioni sul database
-    print(f"\nDatabase: {DATABASE}")
-    print(f"Server: {HOST}:{PORT}")
+    print("\nDatabase: [configured]")
+    print("Server: [configured]")
     
     # Mostra le tabelle disponibili
     print("\nTabelle disponibili:")

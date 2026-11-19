@@ -76,7 +76,7 @@ db = SQLDatabase(
     sample_rows_in_table_info=2
 )
 
-print(f"✓ Connesso a: {DATABASE}")
+print("✓ Connesso al database configurato")
 tabelle = db.get_usable_table_names()
 print(f"Totale tabelle: {len(tabelle)}")
 print(f"Prime 10 tabelle: {tabelle[:]}\n")

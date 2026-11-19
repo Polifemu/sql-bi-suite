@@ -40,7 +40,7 @@ connection_string = (
 # Connessione al database
 print("Connessione al database...")
 db = SQLDatabase.from_uri(connection_string)
-print(f"✓ Connesso a: {DATABASE}")
+print("✓ Connesso al database configurato")
 print(f"Tabelle disponibili: {db.get_usable_table_names()}\n")
 engine = create_engine(connection_string, fast_executemany=True)
 print("struttura delle tabelle:")

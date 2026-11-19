@@ -62,7 +62,7 @@ db = SQLDatabase.from_uri(
     sample_rows_in_table_info=2
 )
 
-print(f"\n✓ Connesso a: {DATABASE}")
+print("\n✓ Connesso al database configurato")
 tabelle = db.get_usable_table_names()
 print(f"Totale tabelle caricate in LangChain: {len(tabelle)}")
 print(f"Prime 10 tabelle: {tabelle[:10]}\n")

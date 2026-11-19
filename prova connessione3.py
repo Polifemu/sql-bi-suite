@@ -60,8 +60,8 @@ db = SQLDatabase.from_uri(connection_string#,
                           #sample_rows_in_table_info=3
                           )
 
-print(f"✓ Connesso a: {DATABASE}")
-print(f"✓ Connesso a: {USERNAME}")
+print("✓ Connesso al database configurato")
+print("✓ Utente configurato")
 
 #print(f"Tabelle disponibili: {db.get_usable_table_names()}\n")
 
